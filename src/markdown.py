@@ -133,6 +133,13 @@ def handle_list_node_items(item_node_text: str, tag:str) -> ParentNode:
     list_item_node = ParentNode(tag="li", children=children)
     return list_item_node
 
+def extract_title(markdown: str) -> str:
+    blocks = markdown_to_blocks(markdown)
+    for block in blocks:
+        if block.startswith("#"):
+            return block.lstrip("#").strip()
+    raise ValueError("No title found in the markdown text.")
+
 '''
 def main():
     text = "```\nThis is a code block\nwith multiple lines.\nAnd it should be preserved as is.\nAlso **bold** and _italic_ text should not be parsed inside code blocks.\n```"

@@ -1,5 +1,5 @@
 import unittest
-from markdown import markdown_to_blocks, block_to_block_type, BlockType, markdown_to_html_node, text_to_children
+from markdown import markdown_to_blocks, block_to_block_type, BlockType, markdown_to_html_node, text_to_children, extract_title
 from textnode import TextNode, TextType
 from parentnode import ParentNode
 from leafnode import LeafNode
@@ -888,3 +888,23 @@ This is another paragraph with _italic_ text and `code` here
             html,
             "<div><p>This is <b>bolded</b> paragraph text in a p tag here This is another paragraph with <i>italic</i> text and <code>code</code> here</p><ul><li>list item 1</li><li>list item 2</li></ul><ol><li>ordered item 1</li><li>ordered item 2</li></ol></div>",
         )
+
+    def test_extract_title(self):
+        text = "# This is a heading"
+        title = extract_title(text)
+        self.assertEqual(title, "This is a heading")
+
+        text = "This is a paragraph with **bold** text."
+        self.assertRaises(ValueError, extract_title, text)
+
+        text = "This is a paragraph with **bold** text.\n\n# This is a heading"
+        title = extract_title(text)
+        self.assertEqual(title, "This is a heading")
+
+        text = "This is a paragraph with **bold** text.\n\n# This is a heading\n\nThis is another paragraph."
+        title = extract_title(text)
+        self.assertEqual(title, "This is a heading")
+
+        text = "## This is a heading"
+        title = extract_title(text)
+        self.assertEqual(title, "This is a heading")
