@@ -32,7 +32,7 @@ def copy_directory_contents(src, dst):
         else:
             shutil.copy2(s, d)
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(basepath, from_path, template_path, dest_path):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
     markdown_content = ""
     with open(from_path, 'r', encoding='utf-8') as f:
@@ -46,7 +46,7 @@ def generate_page(from_path, template_path, dest_path):
     html_string = html_node.to_html()
     title = extract_title(markdown_content)
     
-    final_html = template_content.replace("{{ Content }}", html_string).replace("{{ Title }}", title)
+    final_html = template_content.replace("{{ Content }}", html_string).replace("{{ Title }}", title).replace('href="/', 'href="{basepath}').replace('src="/', 'src="{basepath}')
     if not os.path.exists(os.path.dirname(dest_path)):
         os.makedirs(os.path.dirname(dest_path))
     with open(dest_path, 'w', encoding='utf-8') as f:
@@ -65,11 +65,11 @@ def get_file_paths(directory: str) -> list[str]:
             file_paths.append(path)
     return file_paths
 
-def generate_pages_recursive(dir_content, template_path, dest_dir):
+def generate_pages_recursive(basepath, dir_content, template_path, dest_dir):
     for entry in os.listdir(dir_content):
         content_path = os.path.join(dir_content, entry)
         dest_path = os.path.join(dest_dir, entry)
         if os.path.isdir(content_path):
-            generate_pages_recursive(content_path, template_path, dest_path)
+            generate_pages_recursive(basepath, content_path, template_path, dest_path)
         else:
-            generate_page(content_path, template_path, dest_path.replace(".md", ".html"))
+            generate_page(basepath, content_path, template_path, dest_path.replace(".md", ".html"))
